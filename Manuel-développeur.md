@@ -29,13 +29,13 @@ Déconnecte l'utilisateur associé au token \
 
 - `🔒 [GET] ~/api/user/` \
 Retourne des informations sur l'utilisateur \
-`->` 200 OK + retourne les infos suivantes : \
+`->` 200 OK + retourne les infos sur l'utilisateur. Exemple de réponse :
 ```json
 {
     "user_info": {
         "username": "bob", //le nom d'utilisateur
-        "isAdmin": true, //indique si l'utilisateur est un administrateur
-        "tournaments": [ //tableau contenant les tournois auquel l'utilisateur est inscrit
+        "isAdmin": true,   //indique si l'utilisateur est un administrateur
+        "tournaments": [   //tableau contenant les tournois auquel l'utilisateur est inscrit
             1,
             4
         ]
@@ -43,21 +43,55 @@ Retourne des informations sur l'utilisateur \
 }
 ```
 
+
+
 ### Tournois
+
+- `[GET] /api/tournaments/{Tournament_ID}/` \
+Retourne les informations d'un tournoi \
+`->` 200 OK + retourne dans le body les informations du tournoi. Exemple de réponse :
+```json
+{
+    "url": "http://127.0.0.1:8000/api/tournaments/24/",        //l'URL du tournoi
+    "id": 24,                                                  //l'ID du tournoi
+    "name": "Lorem",                                           //le nom du tournoi
+    "description": "Lorem Ipsum...",                           //la description du tournoi
+    "state": 3,                                                //l'état actuel du tournoi
+    "challonge_image_url": "https://challonge.com/Lorem.svg",  //l'URL de l'image live de la feuille du tournoi
+    "players": [                                               //les IDs des joueurs inscrits au tournoi
+        1,
+        2,
+        6,
+        8
+    ]
+}
+```
+
+- `[GET] /api/tournaments/` \
+Retourne tous les tournois \
+`->` 200 OK + retourne un tableau contenant les infos de tous les tournois
+
+- `[POST] /api/tournaments/` \
+Crée un nouveau tournoi. Voir ci-dessous pour les informations à passer dans le body de la requête \
+`->` 201 CREATED + retourne les informations du tournoi créé
+```json
+{
+    "name": "lorem",              //le nom du tournoi
+    "description": "lorem ipsum" //la description du tournoi
+}
+```
 
 
 ### Inscription aux tournois
 
 
-[GET] /api/tournamentitems -> get tous les tournois
-[GET] /api/tournamentitems/[ID]/ -> get un seul tournois
+
 [POST] /api/tournamentitems -> crée un nouveau tournois
 [PUT] /api/tournamentitems/[ID]/ -> update un tournois
 [DELETE] /api/tournamentitems/[ID]/ -> supprime un tournois
 
 
-[GET] user/ 
-retourne des infos sur l'user (actuellement que "username" qui est utile, mais on pourrait déjà l'incorpoer à une page de "compte" utilisateur ? valeur ajoutée si c'est déjà mis en place pour si on rajoute des infos users ?). nécessite de passer dans le header "Authorization: Token <TOKEN>" et renvoie 200 OK si ok
+
 
 [POST] api/tournaments/{tournamentID}/register/
 Inscrit l'utilisateur à un tournoi
