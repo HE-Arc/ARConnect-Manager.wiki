@@ -1,4 +1,12 @@
-## Routes
+# Statut des tournois
+
+Les tournois possèdes différents statuts en fonction de leur état. Ces statuts sont représentés par un code :
+- `0` : Le tournoi est actuellement fermé. C'est le statut par défaut à la création d'un nouveau tournoi
+- `1` : Le tournoi est ouvert aux inscriptions des joueurs
+- `2` : Le tournoi est en cours de jeu. Les inscriptions sont fermés, la feuille de tournoi est affichée en direct et les administrateurs peuvent renseigner les résultats des matchs
+- `3` : Le tournoi est terminé. Les résultats du tournoi sont figés
+
+# Routes
 
 ### Indications
 
@@ -58,10 +66,9 @@ Retourne les informations d'un tournoi \
     "description": "Lorem Ipsum...",                           //la description du tournoi
     "state": 3,                                                //l'état actuel du tournoi
     "challonge_image_url": "https://challonge.com/Lorem.svg",  //l'URL de l'image live de la feuille du tournoi
-    "players": [                                               //les IDs des joueurs inscrits au tournoi
+    "players": [                                               //tableau contenant les IDs des joueurs inscrits au tournoi
         1,
         2,
-        6,
         8
     ]
 }
@@ -71,7 +78,7 @@ Retourne les informations d'un tournoi \
 Retourne tous les tournois \
 `->` 200 OK + retourne un tableau contenant les infos de tous les tournois
 
-- `[POST] /api/tournaments/` \
+- `⛔ [POST] /api/tournaments/` \
 Crée un nouveau tournoi. Voir ci-dessous pour les informations à passer dans le body de la requête \
 `->` 201 CREATED + retourne les informations du tournoi créé
 ```json
@@ -81,83 +88,72 @@ Crée un nouveau tournoi. Voir ci-dessous pour les informations à passer dans l
 }
 ```
 
+- `⛔ [PUT] /api/tournaments/{Tournament_ID}/` \
+Update un tournoi. Voir ci-dessous pour les informations à passer dans le body de la requête \
+`->` 200 OK + retourne les informations du tournoi mis à jour
+```json
+{
+    "name": "lorem",              //le nouveau nom du tournoi
+    "description": "lorem ipsum" //la nouvelle description du tournoi
+}
+```
+
+- `⛔ [DELETE] /api/tournaments/{Tournament_ID}/` \
+Supprime le tournoi \
+`->` 204 NO CONTENT
+
+- `⛔ [POST] /api/tournaments/{Tournament_ID}/open_registration/` \
+Change l'état du tournoi de `0: fermé` vers `1: ouvert aux inscriptions` pour ouvrir les inscriptions \
+`->` 204 NO CONTENT
+
+- `⛔ [POST] /api/tournaments/{Tournament_ID}/start/` \
+Change l'état du tournoi de `1: ouvert aux inscriptions` vers `2: en cours` pour démarrer le tournoi et génère la feuille de match \
+⚠️ nécessite au minimum 2 participants inscrits au tournoi \
+`->` 204 NO CONTENT
+
+- `⛔ [POST] /api/tournaments/{Tournament_ID}/finish/` \
+Change l'état du tournoi de `2: en cours` vers `3: terminé` pour conclure le tournoi \
+⚠️ nécessite que tous les scores des matchs aient été renseignés \
+`->` 204 NO CONTENT
+
+- `⛔ [POST] /api/tournaments/{Tournament_ID}/matches/` \
+Renvoie la liste de tous les matchs du tournoi. Voir la structure d'un match plus bas \
+⚠️ nécessite que le tournoi ait été démarré (état `2: en cours`) \
+`->` 200 OK
+```json
+{
+        "id": 364056331,         //id du match
+        "round": 1,              //round du match dans le tournoi
+        "scores_csv": "1-24",    //score (vide ("") si pas encore de score)
+        "state": "complete",     //état du match (open, pending, complete)
+        "player1_id": 229951344, //id du joueur1 (null si pas encore défini, par exemple le match de finale au début du tournoi
+        "player2_id": 229951345, //id du joueur2 (idem que joueur1)
+        "winner_id": 229951345,  //id du joueur ayant gagné le match (null si pas encore de gagnant)
+        "player1_name": "test2", //nom du j1
+        "player2_name": "test3"  //nom du j2
+}
+```
+
+- `⛔ [POST] /api/tournaments/{Tournament_ID}/scores/` \
+Met à jour le score d'un match. Le gagnant d'un match est défini comme étant le joueur ayant le plus de points. En cas d'égalité, le joueur 1 est le gagnant. Informations à transmettre dans le body ci-dessous \
+⚠️ nécessite que le tournoi ait été démarré (état `2: en cours`) \
+`->` 204 NO CONTENT
+```json
+{
+    "match_id": "363962268",   //id du match (string)
+    "player1_id": "229895714", //id du j1 (string)
+    "player2_id": "229895715", //id du j2 (string)
+    "score_p1": 10,            //score du j1 (int, >= 0)
+    "score_p2": 5              //score du j2 (int, >= 0)
+}
+```
 
 ### Inscription aux tournois
 
+- `🔒 [POST] /api/tournaments/{Tournament_ID}/register/` \
+Inscrit l'utilisateur au tournoi \
+`->` 204 NO CONTENT
 
-
-[POST] /api/tournamentitems -> crée un nouveau tournois
-[PUT] /api/tournamentitems/[ID]/ -> update un tournois
-[DELETE] /api/tournamentitems/[ID]/ -> supprime un tournois
-
-
-
-
-[POST] api/tournaments/{tournamentID}/register/
-Inscrit l'utilisateur à un tournoi
--> 204 NO CONTENT si OK
-
-[POST] api/tournaments/{tournamentID}/unregister/ 
-Désinscrit l'utilisateur à un tournoi
--> 204 NO CONTENT si OK
-
-[POST] api/tournaments/{Tournament_ID}/open_registration/
-Ouvre les inscriptions des utilisateurs au tournoi
-Change l'état du tournoi de 0 (fermé) -> 1 (ouvert aux inscriptions)
-
-[POST] api/tournaments/{Tournament_ID}/start/
-⚠️ nécessite minimum 2 participants inscrits au tournoi
-Démarre le tournoi et le crée dans Challonge (l'api de tournois)
-Change l'état du tournoi de 1 (ouvert aux inscriptions) -> 2 (en cours)
-À partir de maintenant, il est possible de consulter la liste des matchs du tournoi avec la route matches ci-dessous et la route pour choper des infos sur le tournoi (get tournoi de base) renvoie également l'URL de l'image live de la feuille de tournois
-
-[POST] api/tournaments/{Tournament_ID}/matches/
-⚠️ nécessite que le tournoi ait été démarré
-Renvoie la liste de tous les matchs du tournoi
-Structure d'un match :
-{
-        "id": 364056331, //id du match
-        "round": 1, //round du match dans le tournoi
-        "scores_csv": "1-24", //score (vide ("") si pas encore de score)
-        "state": "complete", //état du match (open, pending, complete)
-        "player1_id": 229951344, //id du joueur1 (null si pas encore défini, par exemple le match de finale au début du tournoi
-        "player2_id": 229951345, //id du joueur2 (idem que joueur1)
-        "winner_id": 229951345, //id du joueur aant gagné le match (null si pas encore de gagnant)
-        "player1_name": "test2", //nom du j1
-        "player2_name": "test3" //nom du j2
-}
- 
-
-[POST] api/tournaments/{Tournament_ID}/scores/
-⚠️ nécessite que le match soit démarré (state 2, en cours. Démarrage avec .../start/)
-Met à jour le score d'un match. Le gagnant d'un match est automatiquement définit comme étant celui avec le + de points, en cas d'égalité c'est le joueur 1
-BODY :
-{
-    "match_id": "363962268", //id du match (string)
-    "player1_id": "229895714", //id du j1 (string)
-    "player2_id": "229895715", //id du j2 (string)
-    "score_p1": 10, //score du j1 (int, >= 0)
-    "score_p2": 5 //score du j2 (int, >= 0)
-}
-
-
-
-[POST] api/tournaments/{Tournament_ID}/finish/
-⚠️ nécessite que tous les scores des matchs aient été renseignés
-Met fin au tournoi, le figeant ainsi dans Challonge
-Change l'état du tournoi de 2 (en cours) -> 3 (terminé)
-j'ai également mis à jour les résultats retournés par les 2 routes qui chopent des infos sur un ou plusieurs tournois. Voici  un exemple  :
-
-{
-    "url": "http://127.0.0.1:8000/api/tournaments/23/",
-    "id": 23,
-    "name": "Mon nouveau nom",
-    "description": "ma nouvelle description",
-    "state": 3,
-    "challonge_image_url": "https://challonge.com/Monnouveaunom_622.svg",
-    "players": [
-        1,
-        4,
-        5
-    ]
-}
+- `🔒 [POST] /api/tournaments/{Tournament_ID}/unregister/` \
+Désinscrit l'utilisateur du tournoi \
+`->` 204 NO CONTENT
